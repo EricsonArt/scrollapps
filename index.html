@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollFee · ScrollFilter</title>
+<meta name="description" content="ScrollFee blocks mindless scrolling. ScrollFilter hides content you'd rather not see. Android apps.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" href="scrollfee.png">
+<link rel="apple-touch-icon" href="p/icon-180.png">
+<style>
+:root { --bg:#0B0B0C; --card:#151517; --line:rgba(255,255,255,.08); --text:#F2F2F3; --muted:#8E8E93; --accent:#FFFFFF; --ease:cubic-bezier(.22,.8,.24,1); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+.wrap { width:min(560px,100% - 40px); margin:0 auto; }
+.hero { min-height:88svh; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:64px 0 40px; }
+.icon { width:96px; height:96px; border-radius:24px; margin:0 auto 26px; box-shadow:0 12px 40px -10px rgba(0,0,0,.8); }
+.eyebrow { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+h1 { font-size:clamp(38px,9vw,60px); line-height:1.04; letter-spacing:-.035em; font-weight:750; }
+.lead { color:var(--muted); font-size:18px; margin:18px auto 34px; max-width:420px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; border:0; cursor:pointer; background:var(--accent); color:#000; font:inherit; font-weight:650; font-size:17px; padding:17px 30px; border-radius:999px; text-decoration:none; transition:transform .3s var(--ease); }
+.btn:active { transform:scale(.97); }
+.btn svg { width:20px; height:20px; }
+.fine { margin-top:16px; font-size:13.5px; color:var(--muted); }
+.fine a { color:var(--text); }
+.hidden { display:none !important; }
+.points { list-style:none; margin:8px 0 0; border-top:1px solid var(--line); }
+.points li { padding:20px 0; border-bottom:1px solid var(--line); display:grid; grid-template-columns:28px 1fr; gap:14px; }
+.points b { display:block; font-weight:650; }
+.points span { color:var(--muted); font-size:15px; }
+.points i { font-style:normal; color:var(--muted); font-variant-numeric:tabular-nums; padding-top:1px; }
+.other { margin:72px 0 56px; }
+.other h2 { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:14px; }
+.card { display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; text-decoration:none; transition:border-color .3s; }
+.card:hover { border-color:rgba(255,255,255,.22); }
+.card img { width:60px; height:60px; border-radius:15px; flex:none; }
+.card b { display:block; font-size:17px; }
+.card span { color:var(--muted); font-size:14.5px; line-height:1.45; display:block; }
+.card em { margin-left:auto; font-style:normal; color:var(--muted); font-size:22px; }
+footer { border-top:1px solid var(--line); padding:26px 0 40px; color:var(--muted); font-size:13.5px; display:flex; flex-wrap:wrap; gap:10px 22px; }
+footer a { text-decoration:none; }
+footer a:hover { color:var(--text); }
+.enter > * { opacity:0; transform:translateY(14px); animation:up .9s var(--ease) forwards; }
+.enter > *:nth-child(2){animation-delay:.08s} .enter > *:nth-child(3){animation-delay:.16s} .enter > *:nth-child(4){animation-delay:.24s} .enter > *:nth-child(5){animation-delay:.32s} .enter > *:nth-child(6){animation-delay:.4s}
+@keyframes up { to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .enter > * { opacity:1; transform:none; animation:none; } }
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="enter">
+    <img class="icon" id="icon" src="scrollfee.png" alt="">
+    <p class="eyebrow" id="eyebrow">Android</p>
+    <h1 id="title">ScrollFee</h1>
+    <p class="lead" id="lead"></p>
+    <div><a class="btn" id="dl" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+      <span id="dlText"></span></a></div>
+    <p class="fine" id="fine"></p>
+    <p class="fine hidden" id="web"><span id="webText"></span> <a id="webLink" href="p/"></a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="points" id="points"></ul>
+  <section class="other">
+    <h2 id="otherTitle"></h2>
+    <a class="card" id="otherCard" href="#">
+      <img id="otherIcon" src="scrollfilter.png" alt="">
+      <div><b id="otherName"></b><span id="otherLead"></span></div>
+      <em>›</em>
+    </a>
+  </section>
+  <footer>
+    <a id="privacy" href="https://ericsonart.github.io/focusguard-link/scrollfee/privacy.html"></a>
+    <a id="partner" href="p/"></a>
+    <span>© ScrollFee · ScrollFilter</span>
+  </footer>
+</main>
+
+<script>
+// Jedna strona dla dwóch aplikacji. Parametr „a" mówi, z której przyszedł link
+// (?a=scrollfee albo ?a=scrollfilter), „t" to zaproszenie partnera.
+// Każda aplikacja na dole poleca tę drugą.
+var PL = /^pl\b/i.test(navigator.language || "");
+function L(pl, en) { return PL ? pl : en; }
+
+var APPS = {
+  scrollfee: {
+    name: "ScrollFee", pkg: "com.scrollfee.app", scheme: "scrollfee", icon: "scrollfee.png",
+    lead: L("Blokuje bezmyślne scrollowanie. Chcesz wejść? Przekonaj AI na telefonie, poproś zaufaną osobę albo zapłać za odblokowanie.",
+            "Blocks mindless scrolling. Want in? Convince the on-phone AI, ask someone you trust, or pay for the unlock."),
+    short: L("Blokuje TikToka, Reelsy i Shortsy. Odblokowanie kosztuje.", "Blocks TikTok, Reels and Shorts. Unlocking costs you."),
+    points: [
+      [L("Blokuje to, co wciąga", "Blocks what hooks you"), L("Feed TikToka, Reelsy, Shortsy i aplikacje, które wybierzesz.", "TikTok feed, Reels, Shorts and any app you pick.")],
+      [L("Odblokowanie ma cenę", "Unlocking has a price"), L("Musisz przekonać AI, poprosić partnera albo zapłacić. Bez cichego „jeszcze jednego filmiku”.", "Convince the AI, ask a partner or pay. No quiet “one more video”.")],
+      [L("AI działa na telefonie", "The AI runs on your phone"), L("Bez serwera. To, co piszesz do AI, nie wychodzi z telefonu.", "No server. What you write to the AI never leaves the phone.")]
+    ]
+  },
+  scrollfilter: {
+    name: "ScrollFilter", pkg: "com.scrollfilter.app", scheme: "scrollfilter", icon: "scrollfilter.png",
+    lead: L("Zakrywa treści, których nie chcesz oglądać. Ty decydujesz, co filtrować i jak mocno.",
+            "Covers content you would rather not see. You choose what to filter and how strictly."),
+    short: L("Zakrywa treści, których nie chcesz oglądać.", "Covers content you would rather not see."),
+    points: [
+      [L("Ty wybierasz, czego unikać", "You choose what to avoid"), L("Ustawiasz tematy i to, jak ostro ma reagować filtr.", "Set the topics and how strictly the filter reacts.")],
+      [L("Chwila na przewinięcie", "A moment to scroll on"), L("Masz kilka sekund, żeby przewinąć dalej. Potem aplikacja robi przerwę.", "You get a few seconds to scroll on. Then the app takes a break.")],
+      [L("Wszystko zostaje w telefonie", "Everything stays on the phone"), L("Model AI działa offline. Zrzuty ekranu nie są zapisywane ani wysyłane.", "The AI model runs offline. Screenshots are never saved or sent.")]
+    ]
+  }
+};
+
+var q = new URLSearchParams(location.search);
+var token = q.get("t");
+var key = APPS[q.get("a")] ? q.get("a") : "scrollfee";
+var app = APPS[key];
+var other = APPS[key === "scrollfee" ? "scrollfilter" : "scrollfee"];
+var isAndroid = /android/i.test(navigator.userAgent);
+function $(id) { return document.getElementById(id); }
+function play(a, tok) {
+  return "https://play.google.com/store/apps/details?id=" + a.pkg +
+    (tok ? "&referrer=" + encodeURIComponent("pair=" + tok) : "");
+}
+
+document.title = app.name;
+$("icon").src = app.icon;
+$("title").textContent = app.name;
+$("lead").textContent = app.lead;
+$("dlText").textContent = L("Pobierz z Google Play", "Get it on Google Play");
+$("fine").textContent = L("Za darmo · Android 8 lub nowszy", "Free · Android 8 or newer");
+$("dl").href = play(app, token);
+$("points").innerHTML = app.points.map(function (p, i) {
+  return "<li><i>0" + (i + 1) + "</i><div><b>" + p[0] + "</b><span>" + p[1] + "</span></div></li>";
+}).join("");
+
+$("otherTitle").textContent = L("Od tych samych twórców", "From the same makers");
+$("otherIcon").src = other.icon;
+$("otherName").textContent = other.name;
+$("otherLead").textContent = other.short;
+$("otherCard").href = "?a=" + (key === "scrollfee" ? "scrollfilter" : "scrollfee");
+
+$("privacy").textContent = L("Prywatność", "Privacy");
+if (key !== "scrollfee") $("privacy").classList.add("hidden");
+$("partner").textContent = L("Jestem partnerem (przeglądarka)", "I'm a partner (browser)");
+
+var web = "p/" + (token ? "?t=" + encodeURIComponent(token) : "");
+$("partner").href = web; $("webLink").href = web;
+
+if (token) {
+  // Ktoś zaprosił Cię na partnera: ten sam przycisk, inny tekst.
+  $("eyebrow").textContent = L("Zaproszenie", "Invitation");
+  $("title").innerHTML = L("Zostań<br>partnerem", "Become<br>a partner");
+  $("lead").textContent = L("Ktoś Ci ufa. Będziesz zatwierdzać jego odblokowania w " + app.name + ". Jedno dotknięcie.",
+                            "Someone trusts you. You will approve their unlocks in " + app.name + ". One tap.");
+  $("dlText").textContent = L("Dołącz w " + app.name, "Join in " + app.name);
+  $("fine").textContent = L("Zaproszenie ważne 24 godziny", "Invitation valid for 24 hours");
+  $("webText").textContent = L("Masz iPhone'a?", "Have an iPhone?");
+  $("webLink").textContent = L("Zatwierdzaj w przeglądarce →", "Approve in the browser →");
+  $("web").classList.remove("hidden");
+
+  $("dl").addEventListener("click", function (e) {
+    if (!isAndroid) return;
+    e.preventDefault();
+    // Po instalacji aplikacja znajdzie zaproszenie w schowku i przyjmie je sama.
+    var go = function () {
+      location.href = "intent://pair/" + encodeURIComponent(token) + "#Intent;scheme=" + app.scheme +
+        ";package=" + app.pkg + ";S.browser_fallback_url=" + encodeURIComponent(play(app, token)) + ";end";
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("scroll-pair:" + token).then(go, go);
+    else go();
+  });
+  // Aplikacja już jest? Spróbuj ją od razu otworzyć.
+  if (isAndroid) setTimeout(function () { location.href = app.scheme + "://pair/" + encodeURIComponent(token); }, 400);
+}
+</script>
+</body>
+</html>
